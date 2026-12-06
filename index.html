@@ -796,8 +796,8 @@ function loadPhotos() {
 async function refresh() { progress('Refreshing…', 'Getting the latest data'); try { await load(false); success('Up to date', 'Data as of ' + S.data.asOf); } catch (e) { failed(e); } }
 function apply(d, first) {
   S.data = d;
-  if (first) { S.cut = d.current.key; S.emp = 'ALL'; S.status = 'ALL'; S.type = 'ALL'; }
-  if (S.cut !== 'ALL' && !d.cutoffs.some(c => c.key === S.cut)) S.cut = d.current.key;
+  if (first) { S.cut = latestCut(d); S.emp = 'ALL'; S.status = 'ALL'; S.type = 'ALL'; }
+  if (S.cut !== 'ALL' && !d.cutoffs.some(c => c.key === S.cut)) S.cut = latestCut(d);
   if (S.emp !== 'ALL' && !d.employees.some(e => e.name === S.emp) && !d.entries.some(e => e.employee === S.emp)) S.emp = 'ALL';
   if (S.type !== 'ALL' && !d.types.includes(S.type)) S.type = 'ALL';
   fillSelects(); renderAll();
@@ -805,6 +805,12 @@ function apply(d, first) {
   $('#login').hidden = true; $('#app').hidden = false;
   try { store.set('tk_data', JSON.stringify({ token: S.token, data: d })); } catch (e) {}
   clearTimeout(S.pre); S.pre = setTimeout(prefetchThumbs, 1200);
+}
+
+// opens on the latest cut-off that has items (or All Cut-offs if there are none)
+function latestCut(d) {
+  const ks = d.entries.map(e => e.cutoffKey).filter(Boolean).sort();
+  return ks.length ? ks[ks.length - 1] : 'ALL';
 }
 
 /* ═════════ rendering ═════════ */
